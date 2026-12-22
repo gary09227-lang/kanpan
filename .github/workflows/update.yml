@@ -6,12 +6,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency: update-quotes
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: gh-pages   # 網站內容在這個分支
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -22,3 +25,7 @@ jobs:
           git add data
           git diff --cached --quiet || git commit -m "update quotes"
           git push
+      # 機器人推送不會自動重新部署網頁，要另外要求一次
+      - run: gh api -X POST repos/${{ github.repository }}/pages/builds
+        env:
+          GH_TOKEN: ${{ github.token }}
