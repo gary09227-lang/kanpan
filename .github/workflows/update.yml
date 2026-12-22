@@ -1,0 +1,24 @@
+name: update quotes
+on:
+  schedule:
+    - cron: '30 7,10,13 * * 1-5'   # 台灣時間週一到週五 15:30、18:00、21:00
+    - cron: '30 0 * * 2-6'        # 隔天早上 08:30 補抓
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update-quotes
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update.mjs
+      - run: |
+          git config user.name "quote-bot"
+          git config user.email "quote-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "update quotes"
+          git push
